@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>OpenCV Dersleri - Interaktif Tutorial Serisi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="#overview">Genel Bakis</a></li>
+                <li><a href="#setup">Kurulum</a></li>
+                <li><a href="#lessons">Dersler</a></li>
+                <li><a href="#projects">Projeler</a></li>
+                <li><a href="#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Goruntu Isleme Yolculuguna Hazir misin?</p>
+            <h1>OpenCV ile Adim Adim Goruntu Isleme</h1>
+            <p>
+                Bu tutorial serisi, Python ve OpenCV kullanarak goruntu islemeyi ogrenmek isteyenler icin hazirlandi.
+                Kod odakli anlatim, ilerleme planlari ve ornek projelerle derslerini kolaylikla organize et.
+            </p>
+            <div class="hero__cta">
+                <a class="btn btn--primary" href="#lessons">Ders Planini Incele</a>
+                <a class="btn btn--ghost" href="#setup">Kuruluma Basla</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="overview" class="section">
+            <div class="section__header">
+                <h2>Seri Hakkinda</h2>
+                <p>Toplam 6 ders + pratik projeler. Yaklasik 8 ders saatinde bitirebilirsin.</p>
+            </div>
+            <div class="overview">
+                <article class="card">
+                    <h3>Yol Haritasi</h3>
+                    <ol>
+                        <li>Temel OpenCV konseptlerine giris</li>
+                        <li>Goruntu donusumleri ve filtreler</li>
+                        <li>Video akislariyla calisma</li>
+                        <li>Ozellik cikarma ve segmentasyon</li>
+                        <li>Gercek zamanli uygular</li>
+                    </ol>
+                </article>
+                <article class="card">
+                    <h3>Hedefler</h3>
+                    <ul>
+                        <li>OpenCV API mantigini kavramak</li>
+                        <li>Gorsel veriyi okuyup kaydetmek</li>
+                        <li>Filtreleme, kenar bulma, maskeleme</li>
+                        <li>Video ile calismak ve veri yakalamak</li>
+                        <li>Mini projeler gelistirip sunmak</li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3>Hazirlik Duzeyi</h3>
+                    <ul>
+                        <li>Temel Python bilgisi</li>
+                        <li>Numpy dizileri ile hafif deneyim</li>
+                        <li>VS Code veya PyCharm tercihi</li>
+                        <li>Web kamerasi (istege bagli)</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="setup" class="section section--accent">
+            <div class="section__header">
+                <h2>Kurulum Adimlari</h2>
+                <p>Python 3.10+ onerilir. Sanal ortam kullanmak yurutmeyi kolaylastirir.</p>
+            </div>
+            <div class="grid two">
+                <article class="card install">
+                    <h3>1. Ortam Kur</h3>
+                    <ol>
+                        <li>Python indir: <a href="https://www.python.org/downloads/">python.org</a></li>
+                        <li>Sanal ortam olustur:
+                            <pre><code># Sanal ortam olustur
+python -m venv .venv
+# Ortami Windows'ta aktive et
+.venv\Scripts\activate
+# Ortami macOS / Linux'ta aktive et
+source .venv/bin/activate</code></pre>
+                        </li>
+                        <li>Gerekli kutuphaneler:
+                            <pre><code># OpenCV, NumPy ve Matplotlib kutuphanelerini yukle
+pip install opencv-python numpy matplotlib</code></pre>
+                        </li>
+                    </ol>
+                </article>
+                <article class="card install">
+                    <h3>2. Test Et</h3>
+                    <p>Kurulumu dogrulamak icin asagidaki kodu calistir.</p>
+                    <pre><code class="language-python">import cv2  # Yuklu OpenCV surumunu kontrol etmek icin kutuphane
+
+print(cv2.__version__)  # Mevcut versiyonu ekrana yazdir
+# cv2.imread("test.jpg") verilen dosya yolunu okuyup NumPy dizisi dondurur
+image = cv2.imread("test.jpg")
+# cv2.imshow(pencere_adi, goruntu) goruntuyu bir pencere icinde gosterir
+cv2.imshow("Kontrol", image)
+cv2.waitKey(0)  # Pencerenin kapanmasi icin kullanici tusuna kadar bekle
+cv2.destroyAllWindows()  # Tum acik pencereleri kapat</code></pre>
+                    <p>Eger pencere acilmiyor ise:</p>
+                    <ul>
+                        <li><code>pip install opencv-python-headless</code> kullanma (GUI icin gerek yok)</li>
+                        <li>Python interpreter dogru secildiginden emin ol</li>
+                        <li>IDE ayarlarindan GUI izinlerini kontrol et</li>
+                    </ul>
+                </article>
+            </div>
+            <aside class="note">
+                <strong>Ipuclari:</strong> Notebook ortamlarinda <code>cv2.imshow</code> yerine Matplotlib kullan.
+                Web kamerasi erisimine izin vermeyi unutma.
+            </aside>
+        </section>
+
+        <section id="lessons" class="section">
+            <div class="section__header">
+                <h2>Ders Programi</h2>
+                <p>Her ders icin suresi, ogrenme hedefleri, pratik gorevler ve kod ornekleri hazirdir.</p>
+            </div>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 1</span>
+                    <h3>OpenCV Temelleri ve Ilk Goruntu</h3>
+                    <span class="lesson__time">Sure: 60 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>OpenCV modul yapisini anlamak</li>
+                            <li>Resim oku, goster ve kaydet</li>
+                            <li>Renk kanallarina erisme</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>OpenCV pip kurulumu kontrolu</li>
+                            <li>Pixel erisim, ROI alistirmasi</li>
+                            <li>RGB - BGR donusum calismasi</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # OpenCV goruntu isleme fonksiyonlarini kullanmak icin kutuphane
+
+# cv2.imread ile belirtilen yolu oku; varsayilan olarak BGR formatinda NumPy dizisi dondurur
+image = cv2.imread("assets/lake.jpg")
+# cv2.split ile kanallari ayir; mavi, yesil, kirmizi seklinde ucler halinde geri doner
+blue, green, red = cv2.split(image)
+# cv2.merge ile kanallari farkli sirayla birlestir; bu ornekte kirmizi once verilerek vurgulanir
+merged = cv2.merge([red, green, blue])
+
+# cv2.imshow pencere acip NumPy dizisini gosterir; ilk parametre pencere adi, ikincisi goruntu
+cv2.imshow("Orijinal", image)
+cv2.imshow("Kirmizi Oncelikli", merged)
+# cv2.waitKey(0) pencerenin kapanmasi icin sinirsiz sure tus bekler; 0 parametresi sinirsiz anlamina gelir
+cv2.waitKey(0)
+# cv2.destroyAllWindows acik tum pencereleri kapatir ve kaynaklari serbest birakir
+cv2.destroyAllWindows()</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson1-temeller.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 2</span>
+                    <h3>Goruntu Donusumleri ve Filtreler</h3>
+                    <span class="lesson__time">Sure: 75 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Goruntu boyutlandirma ve ceviri</li>
+                            <li>Gaussian bulaniklastirma</li>
+                            <li>Kenar bulma (Canny) ve maskeleme</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Affine donusum matrisleri</li>
+                            <li>Pratik: Sharpen filtresi yaz</li>
+                            <li>Maske ile objeyi vurgula</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # OpenCV fonksiyonlari
+import numpy as np  # Maskeler ve matris islemleri icin NumPy
+
+# cv2.imread ile sehir goruntusunu oku
+image = cv2.imread("assets/city.jpg")
+# cv2.GaussianBlur goruntuyu sigma=0 (otomatik) ve kernel boyutu 5x5 olacak sekilde bulaniklastirir
+blur = cv2.GaussianBlur(image, (5, 5), 0)
+# cv2.Canny kenar bulma algoritmasi; alt esik=100, ust esik=180 olarak belirlenir
+edges = cv2.Canny(blur, 100, 180)
+
+# np.zeros_like girilen goruntuyle ayni boyutta sifir matris olusturur (siyah maske)
+mask = np.zeros_like(image)
+# ROI bolgesini orijinal piksel degerleriyle doldurarak vurgulanacak alani tanimla
+mask[150:350, 200:450] = image[150:350, 200:450]
+# cv2.addWeighted ile orijinal goruntu ve maskeyi agirliklandir; 0.7 ve 0.3 agirliklar karisim gucunu belirler
+highlight = cv2.addWeighted(image, 0.7, mask, 0.3, 0)
+
+# Sonuclari farkli pencerelerde goster
+cv2.imshow("Blur", blur)
+cv2.imshow("Edges", edges)
+cv2.imshow("Highlight", highlight)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson2-filtreler.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 3</span>
+                    <h3>Cizimler, Yazilar ve Geometrik Islemler</h3>
+                    <span class="lesson__time">Sure: 60 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>OpenCV ile sekil cizimi</li>
+                            <li>Yazi yazma, font secenekleri</li>
+                            <li>Trackbar kullanarak interaktif panel kurma</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Canvas uzerinde paint uygulamasi</li>
+                            <li>Trackbar ile renk ve kalinlik degistir</li>
+                            <li>Etiketli goruntu olustur</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Cizim fonksiyonlari dahil tum OpenCV modulleri
+import numpy as np  # Sifirdan canvas olusturmak icin NumPy
+
+# np.zeros ile 480x640 boyutunda uc kanalli siyah bir canvas olustur; dtype=uint8 piksel araligi icin standarttir
+canvas = np.zeros((480, 640, 3), dtype="uint8")
+
+# cv2.rectangle(canvas, start_point, end_point, color(BGR), thickness)
+# thickness=2 cerceve cizer, -1 dolu dikdortgen olustururdu
+cv2.rectangle(canvas, (50, 50), (200, 200), (0, 255, 255), 2)
+# cv2.circle(canvas, center, radius, color, thickness); thickness=-1 ile dolu daire
+cv2.circle(canvas, (320, 240), 80, (255, 100, 0), -1)
+# cv2.putText(canvas, metin, sol-alt koordinat, font, scale, color, thickness)
+cv2.putText(canvas, "OpenCV", (240, 460),
+            cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 255, 255), 2)
+
+# Ortaya cikan cizimi pencere uzerinde goster
+cv2.imshow("Canvas", canvas)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson3-geometri.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 4</span>
+                    <h3>Video Akislari ve Gercek Zamanli Islemler</h3>
+                    <span class="lesson__time">Sure: 90 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Camera capture ile video akisi</li>
+                            <li>FPS ve encoder ayarlari</li>
+                            <li>Gercek zamanli filtre uygulama</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Kamera modulu test et</li>
+                            <li>Video kaydi baslat/durdur</li>
+                            <li>Frame uzerine overlay ekle</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Video yakalama ve yazma islemleri icin OpenCV
+
+# cv2.VideoCapture(0) varsayilan kamerayi acar; 0 yerine dosya yolu verilirse video okunur
+capture = cv2.VideoCapture(0)
+# capture.get ile FPS, genislik, yukseklik gibi ozellikleri cv2.CAP_PROP_* sabitleriyle al
+width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+# VideoWriter_fourcc codec secimini saglar; *"mp4v" karakterleri ASCII kodlarina acilir
+fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+# cv2.VideoWriter(cikis_adi, fourcc, fps, (genislik, yukseklik)) video kaydetmek icin kullanilir
+writer = cv2.VideoWriter("kayit.mp4", fourcc, 20, (width, height))
+
+while True:
+    # capture.read() her kare icin (basari_durumu, frame) dondurur
+    ret, frame = capture.read()
+    if not ret:
+        break
+
+    # cv2.putText frame uzerine metin yazar; font, boyut ve renk parametreleri ayarlanabilir
+    overlay = cv2.putText(frame.copy(), "Recorder aktif",
+                          (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+    cv2.imshow("Canli", overlay)
+    # writer.write ile ham frame dosyaya eklenir
+    writer.write(frame)
+
+    # cv2.waitKey(1) ile 1 ms bekle; 27 degeri ESC tusudur
+    if cv2.waitKey(1) == 27:
+        break
+
+# Kaynaklari serbest birak
+capture.release()
+writer.release()
+cv2.destroyAllWindows()</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson4-video.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 5</span>
+                    <h3>Kontur Analizi ve Segmentasyon</h3>
+                    <span class="lesson__time">Sure: 75 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Ilerlemis threshold yontemleri</li>
+                            <li>Konturleri bulma, siralama</li>
+                            <li>Convex hull ve bounding box</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Belirli objeleri say</li>
+                            <li>Kontur alanlarini hesapla</li>
+                            <li>Maskelerle region of interest cikart</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Kontur bulma ve goruntu donusumleri icin OpenCV
+
+# cv2.imread ile madeni para goruntusunu yukle
+image = cv2.imread("assets/coins.jpg")
+# cv2.cvtColor ile BGR goruntuyu gri skala haline getir
+gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+# GaussianBlur gurultuyu azaltir; kernel=(5,5), sigma=0
+blur = cv2.GaussianBlur(gray, (5, 5), 0)
+
+# cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+# alt parametre = 0 oldugunda Otsu otomatik esik belirler; sonuc olarak binary maske doner
+_, binary = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+
+# cv2.findContours maskeden konturleri cikarir
+# cv2.RETR_EXTERNAL yalnizca dis konturlari getirir, CHAIN_APPROX_SIMPLE gereksiz noktalar atlar
+contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+result = image.copy()
+
+for contour in contours:
+    area = cv2.contourArea(contour)  # Kontur alanini hesapla
+    if area < 300:
+        continue  # Kucuk gurultuleri esikleyerek gorme
+    # cv2.boundingRect konturu iceren minimum dikdortgeni verir
+    x, y, w, h = cv2.boundingRect(contour)
+    cv2.rectangle(result, (x, y), (x + w, y + h), (0, 255, 0), 2)
+    # cv2.putText alan bilgisini metin olarak ekrana yazdirir
+    cv2.putText(result, f"{area:.0f}", (x, y - 5),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 0, 0), 2)
+
+cv2.imshow("Binary", binary)
+cv2.imshow("Sonuc", result)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson5-kontur.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 6</span>
+                    <h3>Ozellik Cikarma ve Nesne Tespiti</h3>
+                    <span class="lesson__time">Sure: 90 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Haar Cascade ile yuz tespiti</li>
+                            <li>HOG + SVM prensiplerini anlamak</li>
+                            <li>ORB veya SIFT ile keypoint cikarimi</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Yuz tespiti demo hazirla</li>
+                            <li>Keypoint eslestirme ile panorama giris</li>
+                            <li>Gercek zamanli tespit performansi olc</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # OpenCV; Haar cascade siniflandiricileri icin temel kutuphane
+
+# cv2.CascadeClassifier belirtilen XML modelini yukleyerek yuz tespiti yapar
+face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+# cv2.VideoCapture(0) varsayilan kameradan veri alir
+capture = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = capture.read()  # ret: okuma basarisi, frame: BGR goruntu
+    if not ret:
+        break
+
+    # cv2.cvtColor ile BGR kareyi griye cevir; Haar cascade gri goruntu uzerinde calisir
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    # detectMultiScale parametreleri: scaleFactor=1.1 (pencere buyume orani), minNeighbors=5 (dogrulama sayisi),
+    # minSize=(80,80) tespit edilecek minimum yuz boyutu
+    faces = face_cascade.detectMultiScale(gray, 1.1, 5, minSize=(80, 80))
+
+    for (x, y, w, h) in faces:
+        # cv2.rectangle ile tespit edilen yuzun etrafina yesil kutu ciz
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+
+    cv2.imshow("Face Detector", frame)
+    # cv2.waitKey(1) 1 ms bekler; 27 ESC tusuna basilirsa donguyu bitir
+    if cv2.waitKey(1) == 27:
+        break
+
+# kaynaklari serbest birak ve pencereleri kapat
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson6-nesne-tespiti.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 7</span>
+                    <h3>Renk Uzaylari ve Histogramlar</h3>
+                    <span class="lesson__time">Sure: 70 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>RGB, HSV, LAB donusumlerini ogren</li>
+                            <li>Histogram esitleme uygulamalari</li>
+                            <li>Renk maskeleme ile segmentasyon</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>HSV ile belirli renkleri izole et</li>
+                            <li>CLAHE kullanarak kontrast artir</li>
+                            <li>Histogram grafigini Matplotlib ile ciz</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Renk uzaylari ve filtrelemeler icin OpenCV
+import numpy as np  # Aralik tanimlamak icin NumPy
+
+# Gulu goruntusunu oku
+image = cv2.imread("assets/flowers.jpg")
+# BGR'den HSV'ye donustur; hue, saturation, value kanallariyla calismak icin gerekli
+hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+# cv2.inRange(alt_lim, ust_lim) verilen araliktaki pikselleri 255 yapar, digerleri 0 olur
+mask = cv2.inRange(hsv, (20, 120, 80), (40, 255, 255))
+
+# BGR'den LAB'a donustur; L kanali parlaklik temsil eder
+lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+l, a, b = cv2.split(lab)
+# cv2.createCLAHE(clipLimit, tileGridSize) adaptif histogram esitleme nesnesi
+clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))
+enhanced_l = clahe.apply(l)  # L kanalinin kontrastini artir
+# cv2.merge ile kanallari geri birlestir ve cv2.cvtColor ile tekrar BGR'a don
+merged = cv2.cvtColor(cv2.merge([enhanced_l, a, b]), cv2.COLOR_LAB2BGR)
+
+# cv2.bitwise_and maske ile orijinal goruntuyu carpip yalnizca secilen renkleri goster
+result = cv2.bitwise_and(image, image, mask=mask)
+cv2.imshow("Mask", result)
+cv2.imshow("CLAHE", merged)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson7-renk-uzaylari.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 8</span>
+                    <h3>Morfolojik Islemler ve Temizlik</h3>
+                    <span class="lesson__time">Sure: 70 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Erozyon ve genisleme prensiplerini kavra</li>
+                            <li>Acilma ve kapama islemlerini uygula</li>
+                            <li>Top-hat ve black-hat farklarini goster</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Gurultulu ikili maske temizle</li>
+                            <li>Plaka veya metin bolgesini belirginlestir</li>
+                            <li>Farkli kernel sekillerini karsilastir</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Morfolojik islemler icin OpenCV
+import numpy as np  # Kernel olusturmak icin NumPy
+
+# IMREAD_GRAYSCALE parametresi goruntuyu tek kanalli olarak okur
+image = cv2.imread("assets/text_noise.png", cv2.IMREAD_GRAYSCALE)
+# cv2.getStructuringElement(shape, size) ile 5x5 dikdortgen kernel olustur
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+
+# cv2.morphologyEx(girdi, islem_tipi, kernel, iterations) morfolojik islemleri gerceklestirir
+opened = cv2.morphologyEx(image, cv2.MORPH_OPEN, kernel, iterations=1)  # Erozyon + genisleme
+closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, kernel, iterations=1)  # Genisleme + erozyon
+tophat = cv2.morphologyEx(image, cv2.MORPH_TOPHAT, kernel)  # Orijinal - acilmis goruntu
+
+cv2.imshow("Orijinal", image)
+cv2.imshow("Acma Kapama", closed)
+cv2.imshow("Tophat", tophat)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson8-morfoloji.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 9</span>
+                    <h3>Perspektif Duzeltme ve Dogrultma</h3>
+                    <span class="lesson__time">Sure: 75 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Perspektif donusum matrisini hesapla</li>
+                            <li>Dokuman duzeltme adimlarini uygula</li>
+                            <li>Hough ile cizgi tespiti kullan</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Manuel secilen dort nokta ile warp et</li>
+                            <li>Arayuzde mouse ile koordinat yakala</li>
+                            <li>Sonucu kaydedip PDF hazirla</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Perspektif donusumleri icin OpenCV
+import numpy as np  # Nokta koordinatlarini saklamak icin NumPy
+
+# Belgeyi oku
+image = cv2.imread("assets/document.jpg")
+# Kaynaktaki dort koseyi saat yonune gore tanimla (float32 tipine dikkat)
+pts = np.float32([[74, 112], [515, 65], [90, 712], [530, 680]])
+# Hedef boyut olarak 600x800 piksel belirle
+target = np.float32([[0, 0], [600, 0], [0, 800], [600, 800]])
+
+# cv2.getPerspectiveTransform(kaynak, hedef) 3x3 donusum matrisi uretilmesini saglar
+matrix = cv2.getPerspectiveTransform(pts, target)
+# cv2.warpPerspective(girdi, matris, cikis_boyutu) ile goruntuyu yeni perspektife donustur
+scanned = cv2.warpPerspective(image, matrix, (600, 800))
+
+cv2.imshow("Orijinal", image)
+cv2.imshow("Duzeltilmis", scanned)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson9-perspektif.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 10</span>
+                    <h3>Template Matching ve Arama</h3>
+                    <span class="lesson__time">Sure: 60 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Farkli eslestirme metriklerini tanimla</li>
+                            <li>Esik degerle coklu tespitleri yakala</li>
+                            <li>Multi-scale arama stratejisi kur</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Oyun ekranindan ikon bul</li>
+                            <li>MinMaxLoc ile skor raporla</li>
+                            <li>Isyan boyutu farkini telafi et</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Sablon eslestirme fonksiyonlari
+import numpy as np  # Sonuc matrisini islemek icin NumPy
+
+# Ana ekran goruntusunu ve aranan sablonu oku
+screen = cv2.imread("assets/dashboard.png")
+template = cv2.imread("assets/icon.png")
+# cv2.matchTemplate(girdi, sablon, yontem) her piksel icin eslesme skoru olusturur
+result = cv2.matchTemplate(screen, template, cv2.TM_CCOEFF_NORMED)
+
+# np.where skoru esikten buyuk olan koordinatlari bulur
+locations = np.where(result >= 0.82)
+h, w = template.shape[:2]  # Sablonun yukseklik ve genisligi
+for pt in zip(*locations[::-1]):  # zip ile x-y ciftleri olustur
+    # cv2.rectangle hedef koordinatta sablon boyutlarinda kutu cizer
+    cv2.rectangle(screen, pt, (pt[0] + w, pt[1] + h), (0, 255, 255), 2)
+
+cv2.imshow("Matches", screen)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson10-template-matching.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 11</span>
+                    <h3>Panorama ve Ozellik Eslestirme</h3>
+                    <span class="lesson__time">Sure: 90 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Stitcher API mantigini ogren</li>
+                            <li>ORB anahtar noktalarini kullan</li>
+                            <li>Homografi ile perspektif birlestir</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>En az 3 fotografla panorama olustur</li>
+                            <li>Feature sayisi ve secimiyle oynayarak kaliteyi incele</li>
+                            <li>Manuel homografi hesapla</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Panorama stitching fonksiyonlarini barindirir
+
+# List comprehension ile her yolu okuyup goruntu listesi olustur
+images = [cv2.imread(path) for path in ["assets/pano1.jpg", "assets/pano2.jpg", "assets/pano3.jpg"]]
+# cv2.Stitcher_create(mod) panoramik birlestirme icin hazir nesne verir; PANORAMA mod genel kullanimdir
+stitcher = cv2.Stitcher_create(cv2.Stitcher_PANORAMA)
+# stitch() fonksiyonu basari durumu ve birlestirilmis goruntu dondurur
+status, stitched = stitcher.stitch(images)
+
+if status != cv2.Stitcher_OK:
+    raise RuntimeError(f"Stitcher basarisiz: {status}")  # Basarisiz kodu raporla
+
+cv2.imshow("Panorama", stitched)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson11-panorama.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 12</span>
+                    <h3>Optik Akis ve Hareket Analizi</h3>
+                    <span class="lesson__time">Sure: 90 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Farneback optik akis mantigini kavra</li>
+                            <li>Hareket vektorlerini gorsellestir</li>
+                            <li>ROI bazli hiz analizi yap</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Video uzerinde yon ve hiz histogrami olustur</li>
+                            <li>Arac hizini yaklasik tahmin et</li>
+                            <li>Lucas-Kanade ile karsilastir</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Optik akis hesaplamak icin OpenCV
+import numpy as np  # HSV donusumu ve trigonometrik islemler icin NumPy
+
+# Video kaynagini acar
+capture = cv2.VideoCapture("assets/traffic.mp4")
+ret, prev_frame = capture.read()
+prev_gray = cv2.cvtColor(prev_frame, cv2.COLOR_BGR2GRAY)  # Ilk kareyi gri formata cevir
+hsv = np.zeros_like(prev_frame)  # HSV goruntu matrisini hazirla
+hsv[..., 1] = 255  # Saturation sabit tutulur (canli renkler)
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    # calcOpticalFlowFarneback(parametreler):
+    # pyr_scale=0.5 (piramitte olcek), levels=3 (kacinci seviye), winsize=15 (pencere boyutu),
+    # iterations=3, poly_n=5, poly_sigma=1.2, flags=0
+    flow = cv2.calcOpticalFlowFarneback(prev_gray, gray, None, 0.5, 3, 15, 3, 5, 1.2, 0)
+
+    magnitude, angle = cv2.cartToPolar(flow[..., 0], flow[..., 1])  # Vektorleri polar forma cevir
+    hsv[..., 0] = angle * 180 / np.pi / 2  # Yon bilgisini hue kanalina yaz
+    hsv[..., 2] = cv2.normalize(magnitude, None, 0, 255, cv2.NORM_MINMAX)  # Hiz buyuklugunu parlaklik olarak ata
+    visualization = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+    cv2.imshow("Optik Akis", visualization)
+    if cv2.waitKey(1) == 27:
+        break
+    prev_gray = gray  # Sonraki iterasyonda referans kare olarak kullan
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson12-optik-akis.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 13</span>
+                    <h3>Arka Plan Cikarma ve Hareket Tespiti</h3>
+                    <span class="lesson__time">Sure: 60 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>MOG2 ve KNN farklarini ogren</li>
+                            <li>Golge giderme teknikleri</li>
+                            <li>Kontur ile hareket alanini hesapla</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>CCTV kaydinda hareketli objeleri say</li>
+                            <li>Ofis kamerasi icin alarm sinyali kur</li>
+                            <li>Kalabalikta yalnizca buyuk hareketi filtrele</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Arka plan cikarma fonksiyonlari icin OpenCV
+
+capture = cv2.VideoCapture("assets/office.mp4")  # CCTV kaydini ac
+# createBackgroundSubtractorMOG2(history, varThreshold, detectShadows)
+# history: modelde tutulacak kare sayisi, varThreshold: tespit icin esik, detectShadows=True golgeyi gri yapar
+subtract = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=36, detectShadows=True)
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    mask = subtract.apply(frame)  # Hareketli piksel alanlarini 255'e yaklastirir
+    # cv2.threshold ile golgeyi temizlemek icin maske yeniden esiklenir
+    _, thresh = cv2.threshold(mask, 200, 255, cv2.THRESH_BINARY)
+    cv2.imshow("Mask", thresh)
+    if cv2.waitKey(30) == 27:
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson13-arka-plan.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 14</span>
+                    <h3>Nesne Takibi ve Tracker Modelleri</h3>
+                    <span class="lesson__time">Sure: 75 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>CSRT, KCF, MOSSE farklarini tanimla</li>
+                            <li>Tracker API ile kutu takibi yap</li>
+                            <li>Takip kaybi durumunda yeniden baslat</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Klavye ile bounding box guncelle</li>
+                            <li>Takip basarisi icin IoU hesabini izle</li>
+                            <li>Multiple tracker ile coklu obje takip et</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Tracker API'sini kullanmak icin OpenCV
+
+capture = cv2.VideoCapture("assets/drone.mp4")  # Drone videosunu ac
+ret, frame = capture.read()
+# cv2.selectROI(pencere, frame, fromCenter, showCrosshair) kullaniciya takip edilecek bolgeyi secme imkani verir
+box = cv2.selectROI("Secim", frame, False, False)
+cv2.destroyWindow("Secim")
+
+# cv2.legacy.TrackerCSRT_create() dogruluk odakli CSRT tracker nesnesi olusturur
+tracker = cv2.legacy.TrackerCSRT_create()
+tracker.init(frame, box)  # Ilk kare ve secilen ROI ile trackeri baslat
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    success, box = tracker.update(frame)  # Yeni karede ROI'yi guncelle
+    if success:
+        x, y, w, h = map(int, box)  # Kutu koordinatlarini tam sayiya cevir
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+    else:
+        cv2.putText(frame, "Takip Kayip", (30, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+    cv2.imshow("Tracker", frame)
+    if cv2.waitKey(30) == 27:
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson14-nesne-takibi.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 15</span>
+                    <h3>ArUco Marker ve Pose Tahmini</h3>
+                    <span class="lesson__time">Sure: 75 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>ArUco sozlugu ve parametreleri ogren</li>
+                            <li>Marker konumu ve acisini hesapla</li>
+                            <li>Camera kalibrasyonuna giris yap</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Marker uretip yazdir</li>
+                            <li>Pose bilgisi ile 3D kutu ciz</li>
+                            <li>Birden fazla marker ile koordinat sistemi kur</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Temel goruntu islemleri
+import cv2.aruco as aruco  # ArUco marker tespiti ve pose tahmini
+import numpy as np  # Kamera matrisi hesaplari icin NumPy
+
+dictionary = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)  # Kullanilacak marker sozlugu
+parameters = aruco.DetectorParameters()  # Varsayilan algilama parametreleri
+
+capture = cv2.VideoCapture(0)  # Kameradan goruntu yakala
+camera_matrix = np.eye(3, dtype=np.float32)  # Kalibrasyonla elde edilecek 3x3 kamera matrisi yerine ornek deger
+dist_coeffs = np.zeros((5, 1), dtype=np.float32)  # Distorsiyon katsayilari (kalibrasyon sonucu doldurulacak)
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    # detectMarkers(frame, dictionary, parameters) -> corners: her markerin kose koordinatlari, ids: kimlikler
+    corners, ids, _ = aruco.detectMarkers(frame, dictionary, parameters=parameters)
+    if ids is not None:
+        aruco.drawDetectedMarkers(frame, corners, ids)  # Marker kontur ve ID'sini ciz
+        # estimatePoseSingleMarkers(corners, markerLength, cameraMatrix, distCoeffs)
+        rvecs, tvecs, _ = aruco.estimatePoseSingleMarkers(corners, 0.05, camera_matrix, dist_coeffs)
+        for rvec, tvec in zip(rvecs, tvecs):
+            # drawAxis(frame, cameraMatrix, distCoeffs, rotation_vec, translation_vec, axisLength)
+            aruco.drawAxis(frame, camera_matrix, dist_coeffs, rvec, tvec, 0.05)
+    cv2.imshow("ArUco", frame)
+    if cv2.waitKey(1) == 27:
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson15-aruco.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 16</span>
+                    <h3>Stereo Goruntu ve Derinlik Haritalari</h3>
+                    <span class="lesson__time">Sure: 90 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Stereo kamera kavramini ogren</li>
+                            <li>Disparite haritasini hesapla</li>
+                            <li>3D nokta bulutu icin temel adimlar</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>Stereo BM ve SGBM karsilastir</li>
+                            <li>ROI uzerinden ortalama mesafe hesapla</li>
+                            <li>Open3D ile nokta bulutu goster</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # Stereo eslestirme islemleri icin OpenCV
+import numpy as np  # Disparite islemlerinde kullanilabilir (ornek)
+
+# Sol ve sag goruntuleri siyah-beyaz olarak oku
+left = cv2.imread("assets/stereo_left.png", cv2.IMREAD_GRAYSCALE)
+right = cv2.imread("assets/stereo_right.png", cv2.IMREAD_GRAYSCALE)
+
+# StereoBM_create(numDisparities, blockSize):
+# numDisparities 16'nin kati olmali; blockSize ise pencere boyutu (5-255 arasinda tek sayi)
+stereo = cv2.StereoBM_create(numDisparities=64, blockSize=15)
+disparity = stereo.compute(left, right)  # Her piksel icin disparite degeri uret
+# cv2.normalize goruntuyu 0-255 araligina olceyip CV_8U tipine cevirir
+disp_norm = cv2.normalize(disparity, None, 0, 255, cv2.NORM_MINMAX, cv2.CV_8U)
+
+cv2.imshow("Disparity", disp_norm)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson16-stereo.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 17</span>
+                    <h3>DNN ile Nesne Tespiti</h3>
+                    <span class="lesson__time">Sure: 100 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>OpenCV DNN modulunu tanimla</li>
+                            <li>ONNX veya Caffe agirliklari yukle</li>
+                            <li>Sonuclari NMS ile filtrele</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aktiviteler</h4>
+                        <ul>
+                            <li>COCO etiketleriyle kutu ciz</li>
+                            <li>Gercek zamanli kamera demo hazirla</li>
+                            <li>GPU ve CPU performansini karsilastir</li>
+                        </ul>
+                    </div>
+                </div>
+                <pre><code class="language-python">import cv2  # DNN modulunu kullanmak icin
+import numpy as np  # Tensor islemleri ve diziler icin
+
+# readNetFromONNX(model_yolu) ONNX formatindaki agirliklari yukler
+net = cv2.dnn.readNetFromONNX("models/yolov5s.onnx")
+class_names = open("models/coco.names").read().strip().splitlines()  # Etiket listesi
+
+image = cv2.imread("assets/street.jpg")
+# blobFromImage(girdi, scalefactor, boyut, mean, swapRB, crop)
+blob = cv2.dnn.blobFromImage(image, 1 / 255.0, (640, 640), swapRB=True, crop=False)
+net.setInput(blob)  # DNN'e blob ver
+outputs = net.forward()  # Tespit ciktisini al
+
+boxes, confidences, class_ids = [], [], []
+for detection in outputs[0]:
+    scores = detection[5:]  # Ilk 5 eleman bbox, kalanlar sinif skorlaridir
+    class_id = int(np.argmax(scores))
+    confidence = float(scores[class_id])
+    if confidence > 0.35:
+        # detection[0:4] => merkez_x, merkez_y, genislik, yukseklik (normalize degerler)
+        cx, cy, w, h = detection[0:4] * np.array([image.shape[1], image.shape[0],
+                                                  image.shape[1], image.shape[0]])
+        x = int(cx - w / 2)
+        y = int(cy - h / 2)
+        boxes.append([x, y, int(w), int(h)])
+        confidences.append(confidence)
+        class_ids.append(class_id)
+
+# NMSBoxes(box_list, skor_list, skor_esigi, nms_esigi) tekrar eden kutulari siler
+indices = cv2.dnn.NMSBoxes(boxes, confidences, 0.35, 0.45)
+for i in indices:
+    x, y, w, h = boxes[i]
+    label = class_names[class_ids[i]]
+    cv2.rectangle(image, (x, y), (x + w, y + h), (255, 0, 0), 2)
+    cv2.putText(image, f"{label} {confidences[i]:.2f}", (x, y - 6),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+
+cv2.imshow("DNN Detection", image)
+cv2.waitKey(0)</code></pre>
+                <div class="lesson__footer">
+                    <a class="lesson__link" href="lessons/lesson17-dnn.html">Ders detaylarini incele</a>
+                </div>
+            </article>
+
+            <article class="lesson">
+                <header class="lesson__header">
+                    <span class="lesson__tag">Ders 18</span>
+                    <h3>Uygulama, Performans ve Dagitim</h3>
+                    <span class="lesson__time">Sure: 60 dk</span>
+                </header>
+                <div class="lesson__content">
+                    <div>
+                        <h4>Hedefler</h4>
+                        <ul>
+                            <li>Pipeline tasarimi ve modul yapisi</li>
+                            <li>Performans profilleme araclarini kullan</li>
+                            <li>Basit servis veya GUI ile dagitim</li>
+                        </ul>
+                    </div>
+                <div>
+                    <h4>Aktiviteler</h4>
+                    <ul>
+                        <li>cv2.TickMeter ile sure olc</li>
+                        <li>Thread veya multiprocessing ile FPS optimizasyonu</li>
+                        <li>Flask uzerinden basit API yayina al</li>
+                    </ul>
+                </div>
+            </div>
+            <pre><code class="language-python">import cv2  # Kameradan goruntu almak icin OpenCV
+from flask import Flask, Response  # HTTP uzerinden video yayini yapabilmek icin Flask
+
+app = Flask(__name__)
+capture = cv2.VideoCapture(0)  # Varsayilan kamerayi ac
+meter = cv2.TickMeter()  # FPS olcumu icin kronometre
+
+def generate():
+    while True:
+        meter.start()
+        ret, frame = capture.read()
+        meter.stop()
+        if not ret:
+            break
+        # cv2.imencode(format, frame) JPEG olarak buffer dondurur
+        _, buffer = cv2.imencode(".jpg", frame)
+        # Multipart MIME formatinda veri akisi olustur
+        yield (b"--frame\\r\\n"
+               b"Content-Type: image/jpeg\\r\\n\\r\\n" + buffer.tobytes() + b"\\r\\n")
+        fps = meter.getFPS()
+        meter.reset()
+        print(f"FPS: {fps:.2f}")  # Performans monitoru
+
+@app.route("/video")
+def video_feed():
+    # Response(generator, mimetype) tarayiciya MJPEG stream doner
+    return Response(generate(), mimetype="multipart/x-mixed-replace; boundary=frame")
+
+# app.run(host="0.0.0.0", port=5000, debug=False)  # Servisi ag uzerinde yayina al
+</code></pre>
+            <div class="lesson__footer">
+                <a class="lesson__link" href="lessons/lesson18-uygulama.html">Ders detaylarini incele</a>
+            </div>
+        </article>
+        </section>
+
+        <section id="projects" class="section section--accent">
+            <div class="section__header">
+                <h2>Mini Proje Fikirleri</h2>
+                <p>Derslerdeki bilgileri pekistirmek icin proje onerileri.</p>
+            </div>
+            <div class="grid three">
+                <article class="card project">
+                    <h3>Gercek Zamanli Filtre Kamera</h3>
+                    <p>Trackbar ile efekt degistiren, sepya, blur, kenar ve cift ekran gosteren kamera uygulamasi.</p>
+                    <ul>
+                        <li>Trackbar kullan</li>
+                        <li>Kenarlari overlay olarak uygula</li>
+                        <li>Frame kaydetme butonu ekle</li>
+                    </ul>
+                </article>
+                <article class="card project">
+                    <h3>Nesne Sayaci</h3>
+                    <p>Kontur analizi ile tas veya bozuk para gibi objeleri otomatik say.</p>
+                    <ul>
+                        <li>Esikleme ve morfolojik islemler</li>
+                        <li>Kontur alan filtresi</li>
+                        <li>CSV raporu olustur</li>
+                    </ul>
+                </article>
+                <article class="card project">
+                    <h3>Hareket Izleme</h3>
+                    <p>Arka plan farki ile hareketi yakala, kayit aninda video dosyasina yaz.</p>
+                    <ul>
+                        <li>cv2.absdiff ve threshold</li>
+                        <li>Contour merkezlerine bak</li>
+                        <li>Alarm mekanizmasi ekle</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="resources" class="section">
+            <div class="section__header">
+                <h2>Kaynaklar ve Ek Material</h2>
+                <p>Teoriyi destekleyecek kitap, blog ve video oneri listesi.</p>
+            </div>
+            <div class="grid two">
+                <article class="card resource">
+                    <h3>Resmi Dokumanlar</h3>
+                    <ul>
+                        <li><a href="https://docs.opencv.org/">OpenCV Documentation</a></li>
+                        <li><a href="https://github.com/opencv/opencv-python">OpenCV Python Wrapper</a></li>
+                        <li><a href="https://numpy.org/doc/">NumPy Referansi</a></li>
+                        <li><a href="https://docs.python.org/3/library/">Python Standart Kutuphane</a></li>
+                    </ul>
+                </article>
+                <article class="card resource">
+                    <h3>Ogrenme Yollari</h3>
+                    <ul>
+                        <li>Kitap: <em>Learning OpenCV 4 Computer Vision with Python</em></li>
+                        <li>Blog: PyImageSearch 14-gunluk bootcamp</li>
+                        <li>YouTube: OpenCV resmi kanal quick tip videolari</li>
+                        <li>Github: Awesome-Computer-Vision listesi</li>
+                    </ul>
+                </article>
+            </div>
+            <aside class="note">
+                <strong>Calisma Rutini:</strong>
+                <ul>
+                    <li>Ders once kodu calistir, sonra modifiye et</li>
+                    <li>Her ders sonunda mini rapor yaz</li>
+                    <li>Haftalik hedef: 2 ders + 1 proje ilerleme</li>
+                </ul>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>OpenCV Tutorial Serisi &bull; Kod: Python 3 + OpenCV &bull; Hazirlayan: Senin ders notlarin</p>
+        <p>GitHub repo icin hazirsan: <code>git init</code> ve <code>git add tutorial_site</code></p>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

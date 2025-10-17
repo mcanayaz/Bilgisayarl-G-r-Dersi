@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 11 - Panorama ve Ozellik Eslestirme</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .split {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 11</p>
+            <h1>Panorama ve Ozellik Eslestirme</h1>
+            <p>Stitcher API ve ORB/SIFT anahtar noktalarini kullanarak panorama olusturmayi ogren.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 11</p>
+
+        <section class="card">
+            <h2>1. Cekim Ipuclari</h2>
+            <div class="split">
+                <div>
+                    <h3>Yeterli Bindirme</h3>
+                    <p>Fotograflar arasinda en az yuzde 30 bindirme olmasi stitching basarisini artirir.</p>
+                </div>
+                <div>
+                    <h3>Sabirli Kamera</h3>
+                    <p>Tripod veya sabit durus ile perspektif farklari azalt ve parazitleri engelle.</p>
+                </div>
+                <div>
+                    <h3>Manuel Ayarlar</h3>
+                    <p>Manual odak ve ekspojur kullanmak renk farklarini azaltir.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. Kod Ornegi</h2>
+            <pre><code class="language-python">import cv2  # Stitcher API'si icin
+
+image_paths = ["assets/pano1.jpg", "assets/pano2.jpg", "assets/pano3.jpg"]  # Panorama kareleri
+images = [cv2.imread(path) for path in image_paths]  # Goruntuleri oku
+
+stitcher = cv2.Stitcher_create(cv2.Stitcher_PANORAMA)  # Panorama modu stitcher
+status, stitched = stitcher.stitch(images)  # Stitch islemini calistir
+
+if status != cv2.Stitcher_OK:
+    raise RuntimeError(f"Stitcher basarisiz: {status}")  # Hata kodunu bildir
+
+cv2.imshow("Panorama", stitched)
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Soru ve Calismalar</h2>
+            <ul>
+                <li>ORB anahtar noktalarinin sayisini degistirdiginde stitching sonucuna etkisini incele.</li>
+                <li>Automatic gain compensation (exposure compensation) acik/kapali kullanimini test et.</li>
+                <li>Homografi matrisini elle hesaplayip warpPerspective ile ayni sonuca ulas.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

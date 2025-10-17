@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 12 - Optik Akis ve Hareket Analizi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 12</p>
+            <h1>Optik Akis ve Hareket Analizi</h1>
+            <p>Video kareleri arasindaki hareketi Farneback ve Lucas-Kanade yontemleriyle yorumla.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 12</p>
+
+        <section class="card">
+            <h2>1. Teorik Oz</h2>
+            <ul>
+                <li>Optik akis, ardil karelerde pixellerin kaymasini bulur.</li>
+                <li>Farneback yogunluk temelli, Lucas-Kanade ise feature tabanlidir.</li>
+                <li>Hareket vektoru buyuklugu hizla, acisi yonle iliskilidir.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Farneback Ornegi</h2>
+            <pre><code class="language-python">import cv2  # Optik akis hesaplamak icin
+import numpy as np  # HSV donusumu ve trig fonk icin
+
+capture = cv2.VideoCapture("assets/traffic.mp4")  # Video kaynagini ac
+ret, prev = capture.read()
+prev_gray = cv2.cvtColor(prev, cv2.COLOR_BGR2GRAY)  # Ilk kareyi griye cevir
+hsv = np.zeros_like(prev)  # HSV goruntu icin bos matris
+hsv[..., 1] = 255  # Saturation sabit
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)  # Mevcut kareyi gri yap
+    flow = cv2.calcOpticalFlowFarneback(prev_gray, gray, None,
+                                        0.5, 3, 15, 3, 5, 1.2, 0)  # Farneback parametreleri
+    mag, ang = cv2.cartToPolar(flow[..., 0], flow[..., 1])  # Vektorleri polar forma cevir
+    hsv[..., 0] = ang * 180 / np.pi / 2  # Yon bilgisini hue kanalina yaz
+    hsv[..., 2] = cv2.normalize(mag, None, 0, 255, cv2.NORM_MINMAX)  # Hiz buyuklugunu parlaklik olarak ata
+    visualization = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)  # Gosterim icin BGR'a don
+
+    cv2.imshow("Optik Akis", visualization)
+    if cv2.waitKey(1) == 27:  # ESC tusu
+        break
+    prev_gray = gray  # Bir sonraki dongu icin onceki kare
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Calisma Onerileri</h2>
+            <div class="grid">
+                <div>
+                    <h3>Lucas-Kanade</h3>
+                    <p>cv2.calcOpticalFlowPyrLK ile secili keypointleri takip et.</p>
+                </div>
+                <div>
+                    <h3>Hiz Analizi</h3>
+                    <p>Belirli ROI icin ortalama vektoru hesaplayip hiz tablosu olustur.</p>
+                </div>
+                <div>
+                    <h3>Alarm Sistemi</h3>
+                    <p>Mag alaninda esik belirleyip fazla hareketi alarm olarak raporla.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

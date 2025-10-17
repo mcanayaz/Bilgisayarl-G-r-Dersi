@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 6 - Ozellik Cikarma ve Nesne Tespiti</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .method {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+        .method article {
+            border-radius: 1rem;
+            background: rgba(15, 23, 42, 0.05);
+            padding: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#setup">Kurulum</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 6</p>
+            <h1>Ozellik Cikarma ve Nesne Tespiti</h1>
+            <p>Haar cascade ile yuz tespiti, HOG aciklamasi ve ORB anahtar noktalarini kullanarak ileri seviye isleme adimlarini uygula.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 6</p>
+
+        <section class="card">
+            <h2>1. Tespit Yontemleri Ozeti</h2>
+            <div class="method">
+                <article>
+                    <h3>Haar Cascade</h3>
+                    <p>Onceden egitilmis XML dosyalari ile hizli yuz/nesne tespiti saglar. Aydinlik degisimine hassas.</p>
+                </article>
+                <article>
+                    <h3>HOG + SVM</h3>
+                    <p>Histogram of Oriented Gradients, yonde ve yogunlukta degisimleri yakalar. SVM ile siniflandirma yapilir.</p>
+                </article>
+                <article>
+                    <h3>ORB Anahtar Nokta</h3>
+                    <p>FAST + BRIEF kombinasyonu ile hizli ve patent dostu bir ozellik cikarimi sunar.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. Haar Cascade Ornek Akis</h2>
+            <pre><code class="language-python">import cv2  # Haar cascade kullanimi icin OpenCV
+
+cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"  # Hazir model yolu
+face_cascade = cv2.CascadeClassifier(cascade_path)  # Cascade siniflandiriciyi yukle
+
+capture = cv2.VideoCapture(0)  # Varsayilan kamerayi ac
+if not capture.isOpened():
+    raise RuntimeError("Kamera acilamadi")
+
+while True:
+    ret, frame = capture.read()  # Kareyi oku
+    if not ret:
+        break
+
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)  # Haar gri goruntu ister
+    faces = face_cascade.detectMultiScale(
+        gray,
+        scaleFactor=1.1,  # Arama penceresinin her adimda ne kadar buyuyecegi
+        minNeighbors=5,  # Tespit oncesi komsu sayisi (yanlis pozitifleri azaltir)
+        minSize=(80, 80),  # Minimum yuz boyutu
+    )
+
+    for (x, y, w, h) in faces:
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)  # Tespit edilen yuz icin kutu
+        cv2.putText(frame, "Face", (x, y - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)  # Etiket ekle
+
+    cv2.imshow("Face Detector", frame)  # Sonucu goster
+    if cv2.waitKey(1) == 27:  # ESC ile cik
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. ORB ile Eslestirme</h2>
+            <pre><code class="language-python">import cv2  # ORB ve matcher fonksiyonlari icin
+
+image_a = cv2.imread("assets/panorama_a.jpg", cv2.IMREAD_GRAYSCALE)  # Gri goruntu
+image_b = cv2.imread("assets/panorama_b.jpg", cv2.IMREAD_GRAYSCALE)
+
+orb = cv2.ORB_create(nfeatures=1500)  # Maksimum 1500 ozellik cikar
+keypoints_a, descriptors_a = orb.detectAndCompute(image_a, None)  # Anahtar noktalar + tanimlayicilar
+keypoints_b, descriptors_b = orb.detectAndCompute(image_b, None)
+
+matcher = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)  # Hamming mesafeli brute-force matcher
+matches = matcher.match(descriptors_a, descriptors_b)  # Deskriptör eslestirme
+matches = sorted(matches, key=lambda m: m.distance)[:40]  # En iyi 40 eslesmeyi sec
+
+matched = cv2.drawMatches(
+    image_a, keypoints_a,
+    image_b, keypoints_b,
+    matches, None, flags=cv2.DrawMatchesFlags_NOT_DRAW_SINGLE_POINTS)  # Sonuclari ciz
+
+cv2.imshow("ORB Match", matched)
+cv2.waitKey(0)</code></pre>
+            <p>Match listesi homografi hesaplamak icin kullanilabilir. <code>cv2.findHomography</code> ve <code>cv2.warpPerspective</code> adimlari ile panorama birlestirme deneyebilirsin.</p>
+        </section>
+
+        <section class="card">
+            <h2>4. Degerlendirme Sorulari</h2>
+            <ul>
+                <li>Haar cascade ile gurultulu ortamda yanlis pozitif cikmis ise hangi parametreleri ayarlarsin?</li>
+                <li>ORB icin <code>nfeatures</code> arttirilinca performans nasil degisir?</li>
+                <li>Gercek zamanli tespit icin GPU kullanmak gerekirse OpenCV nin DNN modulune nasil gecis yapilabilir?</li>
+            </ul>
+        </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

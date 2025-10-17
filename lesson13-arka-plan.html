@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 13 - Arka Plan Cikarma ve Hareket Tespiti</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 13</p>
+            <h1>Arka Plan Cikarma ve Hareket Tespiti</h1>
+            <p>Gercek zamanli videolarda MOG2 ve KNN metodlari ile hareketli objeleri ortaya cikar.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 13</p>
+
+        <section class="card">
+            <h2>1. Yontem Karsilastirmasi</h2>
+            <div class="grid">
+                <div>
+                    <h3>MOG2</h3>
+                    <p>Gaussian karisim modeli ile her pikseli mod olarak takip eder, golgeyi gri tonla gosterir.</p>
+                </div>
+                <div>
+                    <h3>KNN</h3>
+                    <p>Komsu tabanli yaklasim; ani parlaklik degisimlerinde daha dayaniklidir.</p>
+                </div>
+                <div>
+                    <h3>Statik Kare</h3>
+                    <p>Ardil kareleri cikarma ile basit sahnelerde yeterlidir fakat gurultuya duyarlidir.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. MOG2 Ornegi</h2>
+            <pre><code class="language-python">import cv2  # Arka plan cikarma fonksiyonlari icin
+
+capture = cv2.VideoCapture("assets/office.mp4")  # Video kaynagini ac
+back_sub = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=36, detectShadows=True)
+# history: modelin kac kare tutacagi, varThreshold: tespit esigi, detectShadows=True golgeyi gri olarak isaretler
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    mask = back_sub.apply(frame)  # Hareketli bolgeleri 255'e yaklastirir
+    _, thresh = cv2.threshold(mask, 200, 255, cv2.THRESH_BINARY)  # Golgeyi temizle
+
+    contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)  # Dis konturlari bul
+    for contour in contours:
+        if cv2.contourArea(contour) < 800:  # Kucuk nesneleri atla
+            continue
+        x, y, w, h = cv2.boundingRect(contour)  # Konturu saran dikdortgen
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)  # Kutu ciz
+
+    cv2.imshow("Mask", thresh)
+    cv2.imshow("Frame", frame)
+    if cv2.waitKey(30) == 27:  # ESC ile cik
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Odevler</h2>
+            <ul>
+                <li>KNN back_sub ile gece kaydi analiz et.</li>
+                <li>Maske uzerinde morfolojik islemler uygulayarak yalanci pozitifleri azalt.</li>
+                <li>Hareketli objeleri sayip zaman serisi olustur.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

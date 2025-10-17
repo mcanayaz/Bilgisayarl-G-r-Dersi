@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 1 - OpenCV Temelleri ve Ilk Goruntu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .checklist li::before {
+            content: ">";
+            margin-right: 0.5rem;
+            color: #16a34a;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#setup">Kurulum</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 1</p>
+            <h1>OpenCV Temelleri ve Ilk Goruntu</h1>
+            <p>Bu ders OpenCV ortamini tanitir, goruntu verisini okuma/gosterme ve kanal isleme adimlarini uygular.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 1</p>
+
+        <section class="card">
+            <h2>1. Teorik Arka Plan</h2>
+            <p>OpenCV, goruntu ve video uzerinde hizli islemler sunan C++ tabanli bir kutuphanedir. Python baglantisi ile <code>cv2</code> modulu olarak kullaniriz. Goruntuler BGR kanal sirasi ile temsil edilir ve NumPy dizileri uzerinden piksel erisimi saglar.</p>
+            <ul>
+                <li>BGR hizli islem icin tercih edilir; gerektiginde RGB ye donustur.</li>
+                <li>Goruntu matrisi boyutlari <code>(yukseklik, genislik, kanal)</code> seklindedir.</li>
+                <li>OpenCV fonksiyonlari genelde yeni bir dizi dondurur, orijinal veri korunur.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Uygulama Akisi</h2>
+            <ol>
+                <li>Resmi oku: <code>cv2.imread</code> mutlak veya bagil yol kullanir.</li>
+                <li>Pencere ac: <code>cv2.imshow</code> tek satirda pencere olusturur.</li>
+                <li>Kapatma: <code>cv2.waitKey</code> tus bekler, <code>cv2.destroyAllWindows</code> kaynaklari serbest birakir.</li>
+                <li>Kanal ayirma/birlestirme ile goruntunun renk dagilimini incele.</li>
+            </ol>
+            <pre><code class="language-python">import cv2  # OpenCV fonksiyonlarini kullanmak icin
+
+image = cv2.imread("assets/lake.jpg")  # Goruntuyu BGR formatinda oku
+if image is None:
+    raise FileNotFoundError("assets/lake.jpg bulunamadi")  # Dosya yolunu dogrula
+
+print(f"Boyut: {image.shape}, dtype: {image.dtype}")  # Matris boyut ve tipini raporla
+blue, green, red = cv2.split(image)  # Kanallari ayir
+merged = cv2.merge([red, green, blue])  # Kanallari farkli sirada birlestir
+
+cv2.imshow("Orijinal", image)  # Orijinal goruntuyu goster
+cv2.imshow("Blue Kanal", blue)  # Tek kanal (mavi) gorunumu
+cv2.imshow("RGB Sirali", merged)  # Kanallari yeniden siralanmis goruntu
+cv2.waitKey(0)  # Pencerenin kapanmasi icin tus bekle
+cv2.destroyAllWindows()  # Tum pencereleri kapat</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Alistirma Gorevleri</h2>
+            <ul class="checklist">
+                <li>Goruntuyu griye cevirip piksel histogramini Matplotlib ile goster.</li>
+                <li>Secilen ROI (Region of Interest) bolgesini ayirip ayri pencere olarak goster.</li>
+                <li>Kisayol olustur: <code>s</code> tusuna basildiginda goruntuyu diske kaydet.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>4. Sorun Giderme</h2>
+            <ul>
+                <li><strong>cv2.imshow hicbir sey gostermiyor:</strong> Dosya yolunu kontrol et, dizin izinlerini dogrula.</li>
+                <li><strong>Unicode hata mesajlari:</strong> Dosya adinda Turkce karakter varsa <code>Path</code> ve <code>str</code> cevirimlerini kullan.</li>
+                <li><strong>Jupyter icin:</strong> <code>from google.colab.patches import cv2_imshow</code> veya Matplotlib cizimleri tercih et.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>5. Ders Sonu Notu</h2>
+            <p>Bu ders sonunda OpenCV baglantisinin calistigini dogrulamali ve goruntu uzerinde temel manipulasyonlari yapabiliyor olmalisin. Bir sonraki derste filtreler ile goruntu donusumlerini derinlestirecegiz.</p>
+        </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

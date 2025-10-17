@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 18 - Uygulama, Performans ve Dagitim</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 18</p>
+            <h1>Uygulama, Performans ve Dagitim</h1>
+            <p>Goruntu isleme pipeline hazirla, performansi olc ve ciktiyi web servisi veya GUI olarak dagit.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 18</p>
+
+        <section class="card">
+            <h2>1. Pipeline Tasarimi</h2>
+            <ul>
+                <li>Moduller: veri alma, isleme, analiz, cikti.</li>
+                <li>Config dosyasi ile esik degerleri yonet.</li>
+                <li>Logging kullanarak sistem sagligini izle.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Performans Olcumu</h2>
+            <pre><code class="language-python">import cv2  # TickMeter ve kamera yakalama icin
+
+capture = cv2.VideoCapture(0)  # Kamera kaynagini ac
+tm = cv2.TickMeter()  # FPS olcumu icin kronometre
+
+while True:
+    tm.start()
+    ret, frame = capture.read()
+    tm.stop()
+    if not ret:
+        break
+    fps = tm.getFPS()  # Ortalama FPS degerini hesapla
+    cv2.putText(frame, f"FPS: {fps:.2f}", (20, 40),
+                cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+    cv2.imshow("Monitor", frame)
+    tm.reset()  # Sonraki kare icin sayaci sifirla
+    if cv2.waitKey(1) == 27:
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Flask Uzerinden Yayina Alma</h2>
+            <pre><code class="language-python">import cv2  # Goruntu yakalama icin
+from flask import Flask, Response  # Basit HTTP yayini icin Flask
+
+app = Flask(__name__)
+capture = cv2.VideoCapture(0)  # Kamera kaynagini ac
+
+def frame_generator():
+    while True:
+        ret, frame = capture.read()
+        if not ret:
+            break
+        ret, buffer = cv2.imencode(".jpg", frame)  # MJPEG icin JPEG'e cevir
+        if not ret:
+            continue
+        yield (b"--frame\\r\\n"
+               b"Content-Type: image/jpeg\\r\\n\\r\\n" + buffer.tobytes() + b"\\r\\n")  # Multipart response
+
+@app.route("/video")
+def video():
+    return Response(frame_generator(), mimetype="multipart/x-mixed-replace; boundary=frame")  # Streaming response
+
+# if __name__ == "__main__":
+#     app.run(host="0.0.0.0", port=5000)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>4. Sonraki Adimlar</h2>
+            <div class="grid">
+                <div>
+                    <h3>Docker Paketleme</h3>
+                    <p>Gerekli bagimliliklari Dockerfile icinde tanimla ve konteyner olarak dagit.</p>
+                </div>
+                <div>
+                    <h3>GUI Gelistirme</h3>
+                    <p>PyQt veya DearPyGui ile masaustu panel hazirla.</p>
+                </div>
+                <div>
+                    <h3>CI/CD</h3>
+                    <p>GitHub Actions ile testleri calistirip otomatik paket uretilmesini sagla.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

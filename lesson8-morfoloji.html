@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 8 - Morfolojik Islemler ve Temizlik</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 8</p>
+            <h1>Morfolojik Islemler ve Temizlik</h1>
+            <p>Binary maskeleri temizlemek ve ince detaylari ortaya cikarmak icin morfolojik operatorleri uygula.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 8</p>
+
+        <section class="card">
+            <h2>1. Ana Ilkeler</h2>
+            <ul>
+                <li>Erozyon, acik alanlari kapatarak gurultuyu azaltir.</li>
+                <li>Genisleme, objeyi buyuterek eksik pikselleri tamamlar.</li>
+                <li>Acilma (erode+dilate) gurultu temizlerken, kapama (dilate+erode) bosluklari doldurur.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Kod Adimlari</h2>
+            <pre><code class="language-python">import cv2  # Morfolojik islemler icin
+import numpy as np  # Kernel olusturmak icin
+
+image = cv2.imread("assets/text_noise.png", cv2.IMREAD_GRAYSCALE)  # Tek kanalli oku
+_, binary = cv2.threshold(image, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)  # Otsu ile ikili maske
+
+kernel_rect = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))  # Dikdortgen kernel
+kernel_cross = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))  # Capraz kernel
+
+opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel_rect, iterations=1)  # Gurultu temizle
+closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, kernel_rect, iterations=1)  # Bosluklari doldur
+tophat = cv2.morphologyEx(binary, cv2.MORPH_TOPHAT, kernel_cross)  # Parlak noktalar
+blackhat = cv2.morphologyEx(binary, cv2.MORPH_BLACKHAT, kernel_cross)  # Koyu lekeler
+
+cv2.imshow("Binary", binary)
+cv2.imshow("Open+Close", closed)
+cv2.imshow("Tophat", tophat)
+cv2.imshow("Blackhat", blackhat)
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Pratik Oneriler</h2>
+            <div class="grid">
+                <div>
+                    <h3>Plaka Okuma</h3>
+                    <ul>
+                        <li>Plaka alanini maskeyle ayir.</li>
+                        <li>Kapama islemiyle karakter bosluklarini doldur.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Mikroskop Goruntusu</h3>
+                    <ul>
+                        <li>Hucresel yapilari acma ile temizle.</li>
+                        <li>Sayim icin konturleri tespit et.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Belge Temizleme</h3>
+                    <ul>
+                        <li>Arka plan lekelerini blackhat ile azalt.</li>
+                        <li>Maske uzerine adaptif threshold uygula.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

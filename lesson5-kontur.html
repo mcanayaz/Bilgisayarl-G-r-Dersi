@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 5 - Kontur Analizi ve Segmentasyon</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.6rem;
+            background: rgba(34, 197, 94, 0.15);
+            color: #166534;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#setup">Kurulum</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 5</p>
+            <h1>Kontur Analizi ve Segmentasyon</h1>
+            <p>Threshold stratejileri ile obje segmentasyonu yap, konturlerden olcutler cikart ve ROI bolgelerini kaydet.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 5</p>
+
+        <section class="card">
+            <h2>1. Threshold Yontemleri</h2>
+            <div class="grid">
+                <div>
+                    <h3>Global Threshold</h3>
+                    <p>Tek bir esik degeri tum goruntuye uygulanir.</p>
+                    <pre><code class="language-python">_, binary = cv2.threshold(gray, 120, 255, cv2.THRESH_BINARY)  # 120 esigiyle global ikili maskeye cevir</code></pre>
+                </div>
+                <div>
+                    <h3>Otsu <span class="badge">Otomatik</span></h3>
+                    <p>Histogram analizine gore en ideal iki sinif bolumunu bulur.</p>
+                    <pre><code class="language-python">_, binary = cv2.threshold(
+    blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)  # Otsu ile otomatik esik belirle</code></pre>
+                </div>
+                <div>
+                    <h3>Adaptive</h3>
+                    <p>Farkli bolgelerde degisen aydinlik icin lokal karar verir.</p>
+                    <pre><code class="language-python">binary = cv2.adaptiveThreshold(
+    gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C,
+    cv2.THRESH_BINARY, 15, 6)  # Yerel pencerede ortalamaya gore ikili maskeye cevir</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. Konturleri Cikarma</h2>
+            <pre><code class="language-python">import cv2  # Kontur ve threshold fonksiyonlari
+
+image = cv2.imread("assets/coins.jpg")  # Renkli goruntuyu oku
+gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)  # Griye cevir
+blur = cv2.GaussianBlur(gray, (5, 5), 0)  # Gurultuyu azalt
+_, binary = cv2.threshold(blur, 0, 255,
+                          cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)  # Otsu ile ters binary maskesi olustur
+
+contours, hierarchy = cv2.findContours(
+    binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)  # Dis konturlari bul
+
+print(f"Kontur sayisi: {len(contours)}")
+canvas = image.copy()  # Cizim icin kopya
+
+for contour in contours:
+    area = cv2.contourArea(contour)  # Kontur alanini hesapla
+    perimeter = cv2.arcLength(contour, True)  # Kapali cizgi uzunlugu
+    if area < 300:  # Kucuk gurultuleri esikle
+        continue
+
+    x, y, w, h = cv2.boundingRect(contour)  # Dikdortgen kutu
+    cv2.rectangle(canvas, (x, y), (x + w, y + h), (0, 255, 0), 2)  # Kutuyu ciz
+
+    cv2.putText(canvas, f"A:{area:.0f} P:{perimeter:.1f}",
+                (x, y - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                (255, 0, 0), 2)  # Alan ve cevreyi yaz
+
+cv2.imshow("Binary", binary)  # Maske gorunumu
+cv2.imshow("Sonuc", canvas)  # Konturlerle islenmis goruntu
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Analiz Calismalari</h2>
+            <ul>
+                <li>Kontur alanlarini siralayip en buyuk 5 objeyi vurgula.</li>
+                <li>Convex hull farkini goster: <code>cv2.convexHull</code> ile kontur farkini renklendir.</li>
+                <li>Maskeden ROI cikartip PNG olarak kaydet.</li>
+                <li>Nokta sayma: Kamera akisi uzerinde hareketli objeleri say.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>4. Karsilasilan Hatalar</h2>
+            <ul>
+                <li><strong>Kontur bulunamadi:</strong> Threshold veya blur ayarini degistir; <code>cv2.RETR_TREE</code> ile hiyerarsi dene.</li>
+                <li><strong>Alan hesaplari sapti:</strong> Piksel cinsinden hesaplanir; gercek boyut icin kalibrasyon gerekir.</li>
+                <li><strong>Maskeler bos gorunuyor:</strong> BGR goruntuyu maske olarak kullanma; tek kanalli binary kullan.</li>
+            </ul>
+        </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

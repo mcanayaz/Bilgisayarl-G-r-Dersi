@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 16 - Stereo Goruntu ve Derinlik Haritalari</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 16</p>
+            <h1>Stereo Goruntu ve Derinlik Haritalari</h1>
+            <p>Iki kameradan gelen goruntulerle disparite ve derinlik hesabi yaparak 3D bilgi elde et.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 16</p>
+
+        <section class="card">
+            <h2>1. Stereo Cifti Hazirlama</h2>
+            <ul>
+                <li>Kameralarin eksenleri paralel ve baz mesafe sabit olmalidir.</li>
+                <li>Rektifikasyon yaparak satirlarin hizalanmasi saglanir.</li>
+                <li>Kalibrasyon icin chessboard veya Charuco tahta kullan.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Disparite Hesabi</h2>
+            <pre><code class="language-python">import cv2  # Stereo eslestirme icin
+import numpy as np  # Dizilerle calismak icin
+
+left = cv2.imread("assets/stereo_left.png", cv2.IMREAD_GRAYSCALE)  # Sol kamera
+right = cv2.imread("assets/stereo_right.png", cv2.IMREAD_GRAYSCALE)  # Sag kamera
+
+stereo = cv2.StereoBM_create(numDisparities=64, blockSize=15)  # Block matching nesnesi
+disparity = stereo.compute(left, right)  # Disparite haritasi üret
+
+disp_norm = cv2.normalize(disparity, None, 0, 255, cv2.NORM_MINMAX, cv2.CV_8U)  # Gosterim icin normalize et
+cv2.imshow("Disparity", disp_norm)
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Derinlik ve Nokta Bulutu</h2>
+            <pre><code class="language-python">import cv2  # Reprojeksiyon fonksiyonu icin
+import numpy as np  # Q matrisi ve maskeleme icin
+
+Q = np.float32([
+    [1, 0, 0, -320],  # x offset (principal point)
+    [0, 1, 0, -240],  # y offset
+    [0, 0, 0, 700],   # oda uzunlugu (fokal x baseline)
+    [0, 0, 1 / 50, 0]  # 1 / baseline
+])
+
+points_3d = cv2.reprojectImageTo3D(disparity, Q)  # Dispariteden 3B nokta bulutu olustur
+mask = disparity > disparity.min()  # Gecerli noktalari sec
+point_cloud = points_3d[mask]
+print(f"Nokta sayisi: {point_cloud.shape[0]}")</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>4. Calisma Onerileri</h2>
+            <div class="grid">
+                <div>
+                    <h3>SGBM Kullan</h3>
+                    <p>StereoSGBM daha iyi ayrinti saglar, fakat hiz dusuk olabilir.</p>
+                </div>
+                <div>
+                    <h3>Reprojeksiyon</h3>
+                    <p>Open3D yardimiyla nokta bulutunu renkli olarak goster.</p>
+                </div>
+                <div>
+                    <h3>Mesafe Tahmini</h3>
+                    <p>Bilinen boyuttaki objelerin ortalama mesafesini hesaplayip hata payini olc.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

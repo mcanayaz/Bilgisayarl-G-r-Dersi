@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 15 - ArUco Marker ve Pose Tahmini</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 15</p>
+            <h1>ArUco Marker ve Pose Tahmini</h1>
+            <p>ArUco marker sozluklerini kullanarak marker konumunu ve acisini hesapla, eksen goster.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 15</p>
+
+        <section class="card">
+            <h2>1. Marker Uretimi</h2>
+            <pre><code class="language-python">import cv2  # Goruntu islemleri
+import cv2.aruco as aruco  # ArUco marker modulü
+
+dictionary = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)  # 4x4, 50 markerlik sozluk
+marker_image = aruco.generateImageMarker(dictionary, 7, 300)  # ID=7 olan markeri 300x300 piksel olarak uret
+cv2.imwrite("aruco_7.png", marker_image)  # PNG olarak kaydet</code></pre>
+            <p>Marker boyutunu yazdirirken DPI degerini 300 civari kullanmak takip dogrulugunu artirir.</p>
+        </section>
+
+        <section class="card">
+            <h2>2. Pose Tahmini</h2>
+            <pre><code class="language-python">import cv2  # Goruntu yakalama ve cizim icin
+import cv2.aruco as aruco  # Marker tespiti ve pose tahmini
+import numpy as np  # Kamera matrisleri icin
+
+dictionary = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)  # Kullanilacak marker sozlugu
+parameters = aruco.DetectorParameters()  # Varsayilan tespit ayarlari
+capture = cv2.VideoCapture(0)  # Kameradan goruntu al
+
+camera_matrix = np.eye(3, dtype=np.float32)  # Kalibrasyonla elde edilecek degerin yer tutucusu
+dist_coeffs = np.zeros((5, 1), dtype=np.float32)  # Distorsiyon katsayilari
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    corners, ids, _ = aruco.detectMarkers(frame, dictionary, parameters=parameters)  # Marker koselerini bul
+    if ids is not None:
+        aruco.drawDetectedMarkers(frame, corners, ids)  # Marker kontur ve ID'yi ciz
+        rvecs, tvecs, _ = aruco.estimatePoseSingleMarkers(corners, 0.05, camera_matrix, dist_coeffs)
+        # rvecs: dondurme vektoru, tvecs: translasyon vektoru, 0.05 = marker kenar uzunlugu (metre)
+        for rvec, tvec in zip(rvecs, tvecs):
+            aruco.drawAxis(frame, camera_matrix, dist_coeffs, rvec, tvec, 0.05)  # 3B eksen ciz
+    cv2.imshow("ArUco", frame)
+    if cv2.waitKey(1) == 27:
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Aktivite Onerileri</h2>
+            <div class="grid">
+                <div>
+                    <h3>Kalibrasyon</h3>
+                    <p>Chessboard veya Charuco tahtasi ile camera_matrix ve dist_coeffs degerlerini elde et.</p>
+                </div>
+                <div>
+                    <h3>AR Overlay</h3>
+                    <p>Pose bilgisini kullanarak 3D kutu veya sanal objeyi marker uzerine yerlestir.</p>
+                </div>
+                <div>
+                    <h3>Marker Takimi</h3>
+                    <p>Ayni sahnede birden fazla marker izleyip id bilgisine gore farkli aksiyonlar al.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

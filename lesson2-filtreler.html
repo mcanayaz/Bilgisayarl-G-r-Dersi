@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 2 - Goruntu Donusumleri ve Filtreler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .tip {
+            margin-top: 1rem;
+            padding: 1rem 1.2rem;
+            border-radius: 0.9rem;
+            background: rgba(37, 99, 235, 0.08);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#setup">Kurulum</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 2</p>
+            <h1>Goruntu Donusumleri ve Filtreler</h1>
+            <p>Affine donusumler, blurlama ve kenar tespit adimlari ile goruntu kalitesini kontrol etmeyi ogren.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 2</p>
+
+        <section class="card">
+            <h2>1. Temel Kavramlar</h2>
+            <ul>
+                <li><strong>Affine donusum:</strong> Olcek, ceviri ve dondurmenin matris temsilidir.</li>
+                <li><strong>Konvolusyon filtresi:</strong> Her piksel icin komsu degerleri agirliklandirir.</li>
+                <li><strong>Blur turleri:</strong> Average, Gaussian, Median ve Bilateral farkli dagilimlar kullanir.</li>
+                <li><strong>Kenar tespiti:</strong> Gradiente dayali yaklasimlar (Sobel, Scharr, Canny) temel araclarimizdir.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Adim Adim Uygulama</h2>
+            <ol>
+                <li>Goruntuyu sabit boyuta cekmek icin <code>cv2.resize</code> ile oransal olcek kullan.</li>
+                <li>Perspektif ozyineli degisimler icin <code>cv2.getRotationMatrix2D</code> ve <code>cv2.warpAffine</code>.</li>
+                <li>Gaussian blur ile gurultuyu azalt, <code>cv2.Canny</code> icin daha net kenarlar olustur.</li>
+                <li>Maske yap, <code>cv2.addWeighted</code> ile orijinal goruntuye geri karistir.</li>
+            </ol>
+            <pre><code class="language-python">import cv2  # Goruntu donusum fonksiyonlari
+import numpy as np  # Maske olusturmak icin NumPy
+
+image = cv2.imread("assets/city.jpg")  # BGR formatinda goruntu oku
+if image is None:
+    raise FileNotFoundError("assets/city.jpg bulunamadi")
+
+# cv2.resize(girdi, dsize, fx, fy) olceklemeyi gerceklestirir; burada fx/fy kullanilarak oransal kucultme yapiliyor
+scaled = cv2.resize(image, None, fx=0.75, fy=0.75)
+# getRotationMatrix2D(merkez, aci, olcek) affine donusum matrisi uretir
+matrix = cv2.getRotationMatrix2D((scaled.shape[1] / 2, scaled.shape[0] / 2), 12, 1.0)
+rotated = cv2.warpAffine(scaled, matrix, (scaled.shape[1], scaled.shape[0]))  # Donusturulmus goruntu
+
+blur = cv2.GaussianBlur(rotated, (7, 7), 0)  # Gurultuyu azalt
+edges = cv2.Canny(blur, 100, 180)  # Kenarlari cikart
+
+# np.zeros_like(rotated) 3 kanalli siyah maske olusturur
+mask = np.zeros_like(rotated)
+# ROI alanini orijinal piksel degerleriyle doldur
+mask[120:320, 180:420] = rotated[120:320, 180:420]
+# addWeighted(orijinal, alpha, ek, beta, gamma) ile vurgulu goruntu olustur
+highlight = cv2.addWeighted(rotated, 0.65, mask, 0.35, 0)
+
+cv2.imshow("Scaled", scaled)
+cv2.imshow("Rotated", rotated)
+cv2.imshow("Edges", edges)
+cv2.imshow("Highlight", highlight)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Deneysel Gorevler</h2>
+            <ul>
+                <li>Kernel boyutunu 3, 5, 9 degerleri ile degistir ve detay kaybini raporla.</li>
+                <li>Median blur ile tuz-biber gurultulu bir goruntuyu temizle.</li>
+                <li>Kendi keskinlestirme kernelini olustur ve <code>cv2.filter2D</code> ile uygula.</li>
+                <li>Canny alt/ust limitleri icin trackbar kurarak canli optimizasyon yap.</li>
+            </ul>
+            <div class="tip">
+                Kernel boyutu tek sayi olmalidir. Gaussian blur icin sigma parametresi 0 ise OpenCV deger hesaplar.
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>4. Siklik Sorunlar</h2>
+            <ul>
+                <li><strong>Maske siniri tasiyor:</strong> Dilim araliklarini <code>shape</code> degerleri ile dogrula.</li>
+                <li><strong>Blur sonucu kararma:</strong> Agirliklar toplamiyla oynarken <code>addWeighted</code> icin beta gamma parametrelerini duzenle.</li>
+                <li><strong>Affine donusum bosluk birakti:</strong> <code>borderMode=cv2.BORDER_REFLECT</code> kullan.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>5. Sonraki Adim</h2>
+            <p>Bu derste temel filtrasyon tekniklerini kavradin. Bir sonraki derste cizim API si ile kendi overlay grafiklerini olusturacaksin.</p>
+        </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 17 - DNN ile Nesne Tespiti</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 17</p>
+            <h1>DNN ile Nesne Tespiti</h1>
+            <p>OpenCV DNN modulunu kullanarak YOLO veya benzeri ONNX modelleri ile nesne tespit pipeline hazirla.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 17</p>
+
+        <section class="card">
+            <h2>1. Model Dosyalari</h2>
+            <ul>
+                <li>ONNX agirliklari ve etiket dosyalarini <code>models/</code> klasorune koy.</li>
+                <li>Input boyutu, scalefactor ve mean degerlerini model dokumantasyonundan kontrol et.</li>
+                <li>GPU kullanacaksan <code>net.setPreferableBackend(cv2.dnn.DNN_BACKEND_CUDA)</code> sec.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Kod Ornegi</h2>
+            <pre><code class="language-python">import cv2  # DNN modulune erisim icin
+import numpy as np  # Diziler ve vektor islemleri icin
+
+net = cv2.dnn.readNetFromONNX("models/yolov5s.onnx")  # ONNX modelini yukle
+class_names = open("models/coco.names").read().strip().splitlines()  # Etiket listesi
+
+image = cv2.imread("assets/street.jpg")
+blob = cv2.dnn.blobFromImage(image, 1 / 255.0, (640, 640), swapRB=True, crop=False)  # Modelin bekledigi formata getir
+net.setInput(blob)
+outputs = net.forward()  # Model ciktilari
+
+boxes, confidences, class_ids = [], [], []
+for detection in outputs[0]:
+    scores = detection[5:]  # Sinif skorlari
+    class_id = int(np.argmax(scores))
+    confidence = float(scores[class_id])
+    if confidence > 0.35:  # Guven eşiği
+        cx, cy, w, h = detection[0:4] * np.array([image.shape[1], image.shape[0],
+                                                  image.shape[1], image.shape[0]])  # Oranlari piksele cevir
+        x = int(cx - w / 2)
+        y = int(cy - h / 2)
+        boxes.append([x, y, int(w), int(h)])
+        confidences.append(confidence)
+        class_ids.append(class_id)
+
+indices = cv2.dnn.NMSBoxes(boxes, confidences, 0.35, 0.45)  # Non-maximum suppression
+for i in indices:
+    x, y, w, h = boxes[i]
+    label = class_names[class_ids[i]]
+    cv2.rectangle(image, (x, y), (x + w, y + h), (255, 0, 0), 2)  # Tespit kutusu
+    cv2.putText(image, f"{label} {confidences[i]:.2f}", (x, y - 6),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)  # Etiket + guven
+
+cv2.imshow("DNN Detection", image)
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Gelistirme Onerileri</h2>
+            <div class="grid">
+                <div>
+                    <h3>FPS Arttir</h3>
+                    <p>frame skipping ve batching stratejisi ile performansi olc.</p>
+                </div>
+                <div>
+                    <h3>Model Donustur</h3>
+                    <p>PyTorch modelini onnx.export ile donusturup OpenCV DNN ile test et.</p>
+                </div>
+                <div>
+                    <h3>Alarm Sistemi</h3>
+                    <p>Belirli class id icin uyarilar ureterek log kaydi tut.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

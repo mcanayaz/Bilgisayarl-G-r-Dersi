@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 4 - Video Akislari ve Gercek Zamanli Islemler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .status-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .status-table th,
+        .status-table td {
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+        }
+        .status-table th {
+            background: rgba(37, 99, 235, 0.08);
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#setup">Kurulum</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 4</p>
+            <h1>Video Akislari ve Gercek Zamanli Islemler</h1>
+            <p>Kamera baglantisi, video kaydi ve canli filtre uygulamalari ile gercek zamanli isleme adimlarini pekistir.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 4</p>
+
+        <section class="card">
+            <h2>1. Capture Nesnesi Mantigi</h2>
+            <ul>
+                <li><code>cv2.VideoCapture(0)</code> varsayilan kamerayi acar, dosya yolu verilirse video dosyasini okur.</li>
+                <li>Kamera ozellikleri <code>CAP_PROP_FRAME_WIDTH</code>, <code>CAP_PROP_FRAME_HEIGHT</code>, <code>CAP_PROP_FPS</code> uzerinden ayarlanir.</li>
+                <li>Her frame <code>ret, frame = capture.read()</code> ile elde edilir; <code>ret</code> false ise dongu sonlanmalidir.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Kayit ve Overlay Ornegi</h2>
+            <pre><code class="language-python">import cv2  # Kamera verisini yakalamak ve kaydetmek icin OpenCV
+import datetime  # Zaman damgasi olusturmak icin
+
+# VideoCapture(0, flag) ile varsayilan kamerayi ac; CAP_DSHOW Windows'ta stabilite saglar
+capture = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+if not capture.isOpened():
+    raise RuntimeError("Kamera acilamadi")
+
+# Kameradan okunan parametreler (genislik, yukseklik, FPS)
+width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+fps = capture.get(cv2.CAP_PROP_FPS) or 30  # FPS bilgisi yoksa 30 kullan
+
+# VideoWriter_fourcc(*"mp4v") -> MP4 icin codec kodu, VideoWriter dosyaya yazar
+fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+writer = cv2.VideoWriter("kayit.mp4", fourcc, fps, (width, height))
+
+while True:
+    ret, frame = capture.read()  # ret: okuma basarisi, frame: BGR goruntu
+    if not ret:
+        break
+
+    timestamp = datetime.datetime.now().strftime("%H:%M:%S")  # Simdiki saat
+    overlay = frame.copy()  # Ust katmani hazirlamak icin kopya
+    cv2.rectangle(overlay, (10, 10), (220, 70), (0, 0, 0), -1)  # Siyah panel ciz
+    cv2.addWeighted(overlay, 0.35, frame, 0.65, 0, frame)  # Opak paneli goruntuye uygula
+
+    # putText(pencere, yazi, sol-alt, font, boyut, renk, kalinlik)
+    cv2.putText(frame, f"FPS: {fps:.1f}", (20, 40),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
+    cv2.putText(frame, timestamp, (20, 65),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+
+    writer.write(frame)  # Donusturulen kareyi dosyaya yaz
+    cv2.imshow("Gercek Zamanli", frame)  # Ekranda goster
+
+    key = cv2.waitKey(1)  # 1 ms bekle; ESC (27) ile donguden cik
+    if key == 27:
+        break
+
+capture.release()
+writer.release()
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Performans Ipuclari</h2>
+            <table class="status-table">
+                <thead>
+                    <tr>
+                        <th>Durum</th>
+                        <th>Cozum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Frame gecikiyor</td>
+                        <td>Frame boyutunu 640x480 e dusur, <code>waitKey(1)</code> kullan.</td>
+                    </tr>
+                    <tr>
+                        <td>Dosya kaydi bozuldu</td>
+                        <td>Writer kapatilmadan program sonlandi; <code>release()</code> cagrisini kontrol et.</td>
+                    </tr>
+                    <tr>
+                        <td>Camera acilmiyor</td>
+                        <td>Dogru index ve surucu icin <code>CAP_DSHOW</code> veya <code>CAP_MSMF</code> bayraklarini dene.</td>
+                    </tr>
+                    <tr>
+                        <td>Renk hatasi</td>
+                        <td>OpenCV BGR kullanir; Matplotlib icin <code>cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)</code>.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>4. Onerilen Alistirmalar</h2>
+            <ul>
+                <li>Klavye ile video kaydini baslat/durdur ozelligi ekle.</li>
+                <li>Kamera akisi uzerinde Canny kenar filtresini toggle et.</li>
+                <li>FPS degerini her saniye yenileyen bir sayac kullan.</li>
+            </ul>
+        </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

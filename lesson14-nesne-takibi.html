@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 14 - Nesne Takibi ve Tracker Modelleri</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 14</p>
+            <h1>Nesne Takibi ve Tracker Modelleri</h1>
+            <p>CSRT, KCF, MOSSE gibi tracker algoritmalarini dene ve performanslarini karsilastir.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 14</p>
+
+        <section class="card">
+            <h2>1. Tracker Ozeti</h2>
+            <div class="grid">
+                <div>
+                    <h3>CSRT</h3>
+                    <p>Daha yavas ama dogruluk yuksek, goruntu kaymasinda dayanikli.</p>
+                </div>
+                <div>
+                    <h3>KCF</h3>
+                    <p>Hizli calisir fakat ani olcek degisimlerinde kayip yasayabilir.</p>
+                </div>
+                <div>
+                    <h3>MOSSE</h3>
+                    <p>Cok hafif ve hizli, dusuk guclu cihazlar icin ideal.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. Kod Ornegi</h2>
+            <pre><code class="language-python">import cv2  # Tracker API'si icin
+
+capture = cv2.VideoCapture("assets/drone.mp4")  # Drone videosunu yukle
+ret, frame = capture.read()
+box = cv2.selectROI("Secim", frame, False, False)  # Kullanicidan ROI secmesini iste
+cv2.destroyWindow("Secim")
+
+tracker = cv2.legacy.TrackerCSRT_create()  # CSRT tracker nesnesi
+tracker.init(frame, box)  # Ilk kare ve kutuyla baslat
+
+while True:
+    ret, frame = capture.read()
+    if not ret:
+        break
+    success, box = tracker.update(frame)  # Yeni karede ROI guncelle
+    if success:
+        x, y, w, h = map(int, box)  # Kutu koordinatlarini tamsayi yap
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)  # Takip edilen kutu
+    else:
+        cv2.putText(frame, "Takip Kayip", (30, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)  # Kayip uyarisi
+    cv2.imshow("Tracker", frame)
+    if cv2.waitKey(30) == 27:  # ESC tusu cikisa zorlar
+        break
+
+capture.release()
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Deneyler</h2>
+            <ul>
+                <li>Ayni videoda CSRT ve KCF FPS ve dogruluk acisindan karsilastir.</li>
+                <li>Kalabalik sahnede birden fazla tracker kullanarak multi-tracker uygula.</li>
+                <li>Tracker kaybinda yeniden baslatma stratejisi yaz (template matching ile).</li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

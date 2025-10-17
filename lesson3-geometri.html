@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 3 - Cizimler ve Geometrik Islemler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .two-column {
+            display: grid;
+            gap: 1.2rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+        .example-list li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#setup">Kurulum</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 3</p>
+            <h1>Cizimler, Yazilar ve Geometrik Islemler</h1>
+            <p>OpenCV nin cizim API sini kullanarak overlay, etiket ve interaktif trackbar ile panel tasarlamayi ogren.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 3</p>
+
+        <section class="card">
+            <h2>1. Cizim Fonksiyonlari</h2>
+            <div class="two-column">
+                <div>
+                    <h3>Temel Fonksiyonlar</h3>
+                    <ul class="example-list">
+                        <li><code>cv2.line(image, p1, p2, color, thickness)</code></li>
+                        <li><code>cv2.rectangle(image, pt1, pt2, color, thickness, lineType)</code></li>
+                        <li><code>cv2.circle(image, center, radius, color, thickness)</code></li>
+                        <li><code>cv2.putText(image, text, org, font, scale, color, thickness)</code></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Parametre Ipuclari</h3>
+                    <ul class="example-list">
+                        <li><strong>color:</strong> BGR tuple degeri (255, 0, 0) = mavi.</li>
+                        <li><strong>thickness:</strong> -1 olursa sekil icerisi doldurulur.</li>
+                        <li><strong>lineType:</strong> <code>cv2.LINE_AA</code> antialias cizgi icindir.</li>
+                        <li><strong>font:</strong> <code>FONT_HERSHEY_SIMPLEX</code> sik kullanilan fonttur.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. Trackbar Ile Kontrol Paneli</h2>
+            <p>Trackbar, pencere uzerinde dinamik deger degistirmenin en kolay yoludur. Renk degistirme veya kalinlik ayari icin kullan.</p>
+            <pre><code class="language-python">import cv2  # Trackbar ve cizim icin OpenCV
+import numpy as np  # Canvas olusturmak icin NumPy
+
+canvas = np.zeros((480, 640, 3), dtype="uint8")  # Bos bir (480x640) BGR tuvali
+window_name = "Panel"  # Tum trackbar ve pencere icin ortak isim
+
+def update(_=None):
+    canvas[:] = 0  # Her degisimde tuvali temizle
+    radius = cv2.getTrackbarPos("Radius", window_name)  # Secilen yaricap
+    thickness = cv2.getTrackbarPos("Thickness", window_name)  # Cizgi kalinligi
+    b = cv2.getTrackbarPos("Blue", window_name)  # B kanali
+    g = cv2.getTrackbarPos("Green", window_name)  # G kanali
+    r = cv2.getTrackbarPos("Red", window_name)  # R kanali
+
+    cv2.circle(canvas, (320, 240), radius, (b, g, r), thickness)  # Parametrelere gore daire ciz
+    cv2.putText(canvas, f"R:{r} G:{g} B:{b}", (20, 40),
+                cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)  # Mevcut renkleri ekrana yaz
+
+cv2.namedWindow(window_name)  # Trackbar ekleyebilmek icin pencere olustur
+cv2.createTrackbar("Radius", window_name, 50, 200, update)  # Baslangic=50, max=200
+cv2.createTrackbar("Thickness", window_name, 2, 20, update)  # Baslangic=2, max=20
+cv2.createTrackbar("Blue", window_name, 255, 255, update)  # Mavi kanal trackbari
+cv2.createTrackbar("Green", window_name, 200, 255, update)  # Yesil kanal trackbari
+cv2.createTrackbar("Red", window_name, 120, 255, update)  # Kirmizi kanal trackbari
+
+update()  # Ilk cizimi yap
+while True:
+    cv2.imshow(window_name, canvas)  # Canvas'i goster
+    if cv2.waitKey(1) == 27:  # ESC basildiginda cik
+        break
+
+cv2.destroyAllWindows()</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Ders Icerigi Ozet Aktiviteler</h2>
+            <ul>
+                <li>Canvas uzerine farkli geometrik sekiller cizerek bir minik logo tasarla.</li>
+                <li>Mouse eventi ile serbest cizim (paint) uygulamasi olustur.</li>
+                <li>Trackbar ile HSV renk araligini kontrol ederek filtre hazirla.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>4. Soru Cevap</h2>
+            <ul>
+                <li><strong>Soru:</strong> Neden BGR sirasi kullaniliyor? <strong>Cevap:</strong> Tarihsel sebeple, OpenCV C++ tarafinda BGR ile optimize edildi.</li>
+                <li><strong>Soru:</strong> Metin renderi neden pikselleniyor? <strong>Cevap:</strong> <code>lineType=cv2.LINE_AA</code> parametresi ile yumusat.</li>
+                <li><strong>Soru:</strong> Trackbar olaylari gecikmeli geliyor. <strong>Cevap:</strong> Her dongude <code>waitKey</code> cagrisi yapildigindan emin ol.</li>
+            </ul>
+        </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

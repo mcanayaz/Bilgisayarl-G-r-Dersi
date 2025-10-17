@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 10 - Template Matching ve Arama</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 10</p>
+            <h1>Template Matching ve Arama</h1>
+            <p>Ekran goruntulerinde veya uretim hattinda sablon aramak icin matchTemplate fonksiyonunu kullan.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 10</p>
+
+        <section class="card">
+            <h2>1. Yontemler</h2>
+            <div class="grid">
+                <div>
+                    <h3>Korelasyon</h3>
+                    <p><code>cv2.TM_CCOEFF</code> ve varyasyonlari pozitif skor verdigi icin kolay esiklenir.</p>
+                </div>
+                <div>
+                    <h3>Mutlak Fark</h3>
+                    <p><code>cv2.TM_SQDIFF</code> daha dusuk skor arar; gurultu icin dayanikli degildir.</p>
+                </div>
+                <div>
+                    <h3>Normalizasyon</h3>
+                    <p><code>TM_CCOEFF_NORMED</code> farkli boyut ve parlaklikta daha saglikli skor verir.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. Kod Ornegi</h2>
+            <pre><code class="language-python">import cv2  # matchTemplate fonksiyonu icin
+import numpy as np  # Eslestirme koordinatlarini islemek icin
+
+screen = cv2.imread("assets/dashboard.png")  # Aranan ana goruntu
+template = cv2.imread("assets/icon.png")  # Sablon
+result = cv2.matchTemplate(screen, template, cv2.TM_CCOEFF_NORMED)  # Korelasyon tabanli skor matrisi
+
+threshold = 0.82  # Kabul edilen skor esigi
+locations = np.where(result >= threshold)  # Esik uzerindeki tum koordinatlar
+h, w = template.shape[:2]  # Sablon boyutlari
+
+for pt in zip(*locations[::-1]):  # (x, y) koordinat ciftleri
+    cv2.rectangle(screen, pt, (pt[0] + w, pt[1] + h), (0, 255, 255), 2)  # Eslesen bolgeyi vurgula
+
+cv2.imshow("Matches", screen)
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Odevler</h2>
+            <ul>
+                <li>Farkli threshold degerleriyle yanlis pozitifleri raporla.</li>
+                <li>Scale degisimleri icin sablonu yeniden boyutlandir ve tara.</li>
+                <li>Gercek zamanli ekranda pencere yakalayip sablon ara.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 7 - Renk Uzaylari ve Histogramlar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 7</p>
+            <h1>Renk Uzaylari ve Histogramlar</h1>
+            <p>HSV, LAB gibi renk uzaylariyla calisip histogram esitleme ile kontrast kontrolu yapmayi ogren.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 7</p>
+
+        <section class="card">
+            <h2>1. Teorik Hatirlatma</h2>
+            <ul>
+                <li>RGB kanal temelidir, HSV tonu parlakligi ayri yonetir.</li>
+                <li>LAB uzayinda L kanali parlaklik oldugu icin CLAHE ile kontrast duzenlemesi rahattir.</li>
+                <li>Histogram, piksel yogunluk dagilimini gosterir; esitleme dagilimi genisletir.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Adim Adim Calisma</h2>
+            <pre><code class="language-python">import cv2  # Renk uzayi donusumleri icin
+import numpy as np  # Maske araliklari icin
+from matplotlib import pyplot as plt  # Histogram cizmek icin
+
+image = cv2.imread("assets/flowers.jpg")  # BGR goruntuyu oku
+hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)  # HSV uzayina donustur
+# inRange alt ve ust HSV limitleriyle maske olusturur
+mask = cv2.inRange(hsv, (20, 120, 80), (40, 255, 255))
+isolated = cv2.bitwise_and(image, image, mask=mask)  # Maske ile hedef rengi izole et
+
+lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)  # LAB uzayina donustur
+l, a, b = cv2.split(lab)  # Kanallari ayir
+clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))  # Kontrast artirici nesne
+enhanced = clahe.apply(l)  # L kanalini iyilestir
+restored = cv2.cvtColor(cv2.merge([enhanced, a, b]), cv2.COLOR_LAB2BGR)  # Geri BGR'a don
+
+plt.figure(figsize=(10, 4))
+plt.title("Histogram Karsilastirmasi")
+colors = ("b", "g", "r")
+for idx, col in enumerate(colors):
+    hist = cv2.calcHist([image], [idx], None, [256], [0, 256])  # Kanal histogrami
+    plt.plot(hist, color=col)
+plt.tight_layout()
+plt.show()
+
+cv2.imshow("Maskelenmis", isolated)
+cv2.imshow("CLAHE", restored)
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Alistirma Fikirleri</h2>
+            <div class="grid">
+                <div>
+                    <h3>Renk Takibi</h3>
+                    <ul>
+                        <li>Trackbar ile HSV limitlerini degistir.</li>
+                        <li>Hedef renk degistikce maske guncelle.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Foto Restorasyonu</h3>
+                    <ul>
+                        <li>Siyah beyaz fotografi renk kanallarina bol.</li>
+                        <li>L kanalini CLAHE ile iyilestir.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Histogram Analizi</h3>
+                    <ul>
+                        <li>cv2.equalizeHist ile tek kanal esitle.</li>
+                        <li>Farkli kontraslarin dagilimini karsilastir.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

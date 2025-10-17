@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ders 9 - Perspektif Duzeltme ve Dogrultma</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .card h2 {
+            font-size: 1.6rem;
+        }
+        .steps {
+            counter-reset: step;
+        }
+        .steps li {
+            list-style: none;
+            padding-left: 1.8rem;
+            position: relative;
+            margin-bottom: 0.6rem;
+        }
+        .steps li::before {
+            counter-increment: step;
+            content: counter(step) ".";
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-weight: 600;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <nav class="nav">
+            <div class="nav__brand">OpenCV Tutorial</div>
+            <ul class="nav__links">
+                <li><a href="../index.html#lessons">Dersler</a></li>
+                <li><a href="../index.html#projects">Projeler</a></li>
+                <li><a href="../index.html#resources">Kaynaklar</a></li>
+            </ul>
+        </nav>
+        <div class="hero__content">
+            <p class="tag">Ders 9</p>
+            <h1>Perspektif Duzeltme ve Dogrultma</h1>
+            <p>Belge tarama, tahta foto ve insaat cizimlerinde duz bir goruntu elde etmek icin perspective warp kullan.</p>
+        </div>
+    </header>
+
+    <main>
+        <p class="breadcrumb"><a href="../index.html"><span aria-hidden="true">&lt;</span> Ana sayfa</a> / Ders 9</p>
+
+        <section class="card">
+            <h2>1. Adim Planlama</h2>
+            <ol class="steps">
+                <li>Belge kosesini manuel veya otomatik tespit et.</li>
+                <li>Hedef boyutu belirleyip hedef noktalarini olustur.</li>
+                <li>getPerspectiveTransform ile donusum matrisini hesapla.</li>
+                <li>warpPerspective uygulayip son hali kaydet.</li>
+            </ol>
+        </section>
+
+        <section class="card">
+            <h2>2. Kod Ornegi</h2>
+            <pre><code class="language-python">import cv2  # Perspektif donusum fonksiyonlari
+import numpy as np  # Nokta koordinatlari icin
+
+image = cv2.imread("assets/document.jpg")  # Duzeltilecek belge
+source_points = np.float32([[74, 112], [515, 65], [90, 712], [530, 680]])  # Kaynak kose koordinatlari
+target_points = np.float32([[0, 0], [600, 0], [0, 800], [600, 800]])  # Hedef duzlem koordinatlari
+
+matrix = cv2.getPerspectiveTransform(source_points, target_points)  # 3x3 donusum matrisi
+warped = cv2.warpPerspective(image, matrix, (600, 800))  # Donusumu uygula
+
+gray = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)  # Griye cevir
+processed = cv2.adaptiveThreshold(
+    gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+    cv2.THRESH_BINARY, 15, 6  # Yerel pencere boyutu=15, offset=6
+)
+
+cv2.imshow("Orijinal", image)
+cv2.imshow("Warped", warped)
+cv2.imshow("Processed", processed)
+cv2.waitKey(0)</code></pre>
+        </section>
+
+        <section class="card">
+            <h2>3. Pratik Calismalar</h2>
+            <ul>
+                <li>Harris veya Shi-Tomasi ile otomatik kose tespitini dene.</li>
+                <li>Bir sinif tahtasini panoramik cevirip duzelt.</li>
+                <li>HoughLines ile perspektif cizgilerini bul ve matris olustur.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>
